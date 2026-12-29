@@ -7,6 +7,11 @@ export async function signup(req,res){
   if(await User.exists({email})){
     return res.status(409).json({error:"An account with this email already exists."})
   }
+  if (!password) {
+    return res
+      .status(401)
+      .json({ error: "Password is required" });
+  }
   const passwordHash=await bcrypt.hash(password,10);
   const user=await User.create({name,email,passwordHash})
   const token=jwt.sign({userId:user._id},process.env.JWT_SECRET,{expiresIn:"7d"})
